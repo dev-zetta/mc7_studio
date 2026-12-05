@@ -130,7 +130,7 @@ def main(argv: list[str] | None = None) -> int:
             "device_node_check_applicable": bool(sysfs_devices),
             "hid_handles_opened": False,
             "configuration_supported": platform.system() == "Linux" or (platform.system() in ("Darwin", "Windows") and hidapi_available),
-            "configuration_status": "USB settings and keyboard/mouse macros: Linux read/write/readback verified; macOS experimental and hardware untested. Full feature parity remains in development.",
+            "configuration_status": "USB settings and keyboard/mouse macros: Linux read/write/readback verified; macOS and Windows hardware validation pending.",
             "issues": enumeration.issues + [issue for device in enumeration.devices for issue in device.issues],
         }
         if sysfs_devices and not report["visible_device_nodes"]:
@@ -141,8 +141,12 @@ def main(argv: list[str] | None = None) -> int:
             _json(report)
         else:
             print(f"Platform: {report['platform']} ({enumeration.backend})")
-            print(f"MC7 HID interfaces: {report['recognized_interfaces']}")
-            print(f"Descriptor summaries: {report['descriptor_summaries']}")
+            hid_label = "HID paths" if enumeration.backend == "hidapi" else "HID interfaces"
+            print(f"MC7 {hid_label}: {report['recognized_interfaces']}")
+            if enumeration.backend == "hidapi":
+                print("Report descriptors are checked when opening a configuration session.")
+            else:
+                print(f"Descriptor summaries: {report['descriptor_summaries']}")
             print(f"Optional hidapi: {'available' if hidapi_available else 'unavailable'}")
             print(f"Configuration: {report['configuration_status']}")
             if hidapi_issue:

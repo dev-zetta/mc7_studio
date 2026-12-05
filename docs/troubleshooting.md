@@ -3,9 +3,9 @@
 Start with the read-only diagnostic. It reports device discovery and access without opening the mouse or changing its settings:
 
 ```sh
-~/Applications/MC7-Studio-0.2.1-x86_64.AppImage --version
-~/Applications/MC7-Studio-0.2.1-x86_64.AppImage doctor
-~/Applications/MC7-Studio-0.2.1-x86_64.AppImage devices
+~/Applications/MC7-Studio-0.2.2-x86_64.AppImage --version
+~/Applications/MC7-Studio-0.2.2-x86_64.AppImage doctor
+~/Applications/MC7-Studio-0.2.2-x86_64.AppImage devices
 ```
 
 For a wheel or source installation, use the installed commands:
@@ -25,14 +25,14 @@ The release AppImage supports x86_64 Linux systems with glibc 2.35 or newer. It 
 Make sure the download is executable and stored on a filesystem that permits programs to run:
 
 ```sh
-chmod +x MC7-Studio-0.2.1-x86_64.AppImage
-./MC7-Studio-0.2.1-x86_64.AppImage
+chmod +x MC7-Studio-0.2.2-x86_64.AppImage
+./MC7-Studio-0.2.2-x86_64.AppImage
 ```
 
 If it is on a filesystem mounted with `noexec`, move it to a local directory such as `~/Applications` and try again. If the error mentions FUSE or `libfuse.so.2`, use the AppImage runtime's extraction fallback:
 
 ```sh
-./MC7-Studio-0.2.1-x86_64.AppImage --appimage-extract-and-run
+./MC7-Studio-0.2.2-x86_64.AppImage --appimage-extract-and-run
 ```
 
 The AppImage includes Python, the GUI dependencies, `7zz`, `libusb` and its HTTPS certificate trust store. A missing one of those components in a current AppImage is a packaging problem; record the terminal output and report it with the AppImage checksum.
@@ -54,12 +54,12 @@ Make sure the wheel command ends in `[gui]`. Installing the wheel without that e
 On macOS, connect exactly one MC7 mouse directly. If the diagnostic reports that HIDAPI is unavailable, reinstall the GUI extra from the release wheel:
 
 ```sh
-mc7-studio/bin/python -m pip install --force-reinstall '/path/to/swarm2_mc7-0.2.1-py3-none-any.whl[gui]'
+mc7-studio/bin/python -m pip install --force-reinstall '/path/to/swarm2_mc7-0.2.2-py3-none-any.whl[gui]'
 ```
 
 macOS USB support is experimental and has not yet completed physical hardware acceptance.
 
-On Windows, close Swarm II and any other mouse utility, connect exactly one MC7 directly, and refresh devices. The portable build needs no custom driver. If the wheel diagnostic reports that HIDAPI is unavailable, reinstall the `[gui]` extra in the same virtual environment. Windows USB support is experimental and has not yet completed physical hardware acceptance.
+On Windows, upgrade to 0.2.2 if **Read mouse** asks for both vendor interfaces even though the mouse appears in the device list. Close Swarm II and any other mouse utility, connect exactly one MC7 directly, and refresh devices. The portable build needs no custom driver. If the problem persists, run `.\MC7-Studio-CLI.exe doctor --json` from the extracted portable folder in PowerShell and include the output with your report. If the wheel diagnostic reports that HIDAPI is unavailable, reinstall the `[gui]` extra in the same virtual environment. Windows USB support is experimental and has not yet completed physical hardware acceptance.
 
 If a wireless read reports an acknowledgement timeout, move or click the mouse, confirm the pointer responds in 2.4 GHz mode, then read again. If a settings page still cannot be read, check its settings through a direct USB connection and include both results in a bug report. MC7 Studio keeps Apply disabled when the page's required settings cannot be validated. Wireless firmware installation is unavailable.
 
@@ -91,6 +91,12 @@ An apply needs a current baseline for the selected mouse and profile. Choose **R
 The baseline is intentionally cleared after a profile switch, reconnect, firmware operation, automatic-profile switch or an ambiguous device error. Read the mouse again in those cases. If an apply says it could not be verified, inspect the connection and reread before retrying.
 
 Remember that **Save preset** saves only the local draft. It does not apply the draft to the mouse.
+
+## Buttons stick or RGB glitches at 4 or 8 kHz
+
+Missing button presses or releases and RGB glitches at 4000 and 8000 Hz have been reported on Linux with firmware 5.12 on both the mouse and receiver. The reporter also saw the symptoms after configuring the mouse through Swarm II. Earlier MC7 Studio tests on firmware 5.09 checked 8 kHz configuration and pointer response. The cause of the 5.12 symptoms is still unknown. [GitHub issue #3](https://github.com/dev-zetta/mc7_studio/issues/3)
+
+For the affected active profile, choose **Read mouse**, select **1000** under **Sensitivity → Polling rate (Hz)**, then choose **Apply sensitivity**. Fully quit MC7 Studio and Swarm II, including any tray instances, then retest the same button assignments and lighting effect. If the issue persists, compare a direct USB connection with the 2.4 GHz receiver. Report the connection type, polling rate and firmware versions of both devices along with the results.
 
 ## Settings changed on the wrong profile
 
@@ -155,7 +161,7 @@ Only the supported current mouse upgrade path is enabled. Historical reinstallat
 Launch the AppImage from a terminal so the startup error remains visible:
 
 ```sh
-~/Applications/MC7-Studio-0.2.1-x86_64.AppImage
+~/Applications/MC7-Studio-0.2.2-x86_64.AppImage
 ```
 
 For a wheel installation, launch its GUI command from a terminal:

@@ -1,15 +1,27 @@
 FROM ubuntu:22.04@sha256:281c5745f657873d78e5531fc5ba8575f46ab7769b94550ac99543f122679986
 
 ARG DEBIAN_FRONTEND=noninteractive
+ARG UBUNTU_SNAPSHOT=20261205T120000Z
 ARG PYTHON_VERSION=3.12.14
 ARG PYTHON_SHA256=5c8462af5790baf43a321a1559dbe0db06d1be4300fb85fb53c40060668e548a
 
-RUN apt-get update \
+# Bootstrap HTTPS trust, then use one signed archive snapshot for the binaries
+# and their corresponding sources. Upgrade packages inherited from the base
+# image so their exact source versions are also available in that snapshot.
+RUN apt-get update -o APT::Update::Error-Mode=any \
+    && apt-get install --no-install-recommends -y ca-certificates \
+    && snapshot="https://snapshot.ubuntu.com/ubuntu/${UBUNTU_SNAPSHOT}/" \
+    && for suite in jammy jammy-updates jammy-security jammy-backports; do \
+        printf '%s\n' \
+            "deb ${snapshot} ${suite} main restricted universe multiverse" \
+            "deb-src ${snapshot} ${suite} main restricted universe multiverse"; \
+    done > /etc/apt/sources.list \
+    && apt-get update -o APT::Update::Error-Mode=any \
+    && apt-get upgrade --no-install-recommends -y \
     && apt-get install --no-install-recommends -y \
         appstream \
         binutils \
         build-essential \
-        ca-certificates \
         curl \
         desktop-file-utils \
         dpkg-dev \
@@ -43,13 +55,7 @@ RUN apt-get update \
         uuid-dev \
         xz-utils \
         zlib1g-dev \
-        zsync \
-    && printf '%s\n' \
-        'deb-src http://archive.ubuntu.com/ubuntu jammy main restricted universe multiverse' \
-        'deb-src http://archive.ubuntu.com/ubuntu jammy-updates main restricted universe multiverse' \
-        'deb-src http://security.ubuntu.com/ubuntu jammy-security main restricted universe multiverse' \
-        > /etc/apt/sources.list.d/mc7-studio-sources.list \
-    && apt-get update
+        zsync
 
 WORKDIR /usr/src/python
 RUN curl --fail --location --silent --show-error --output Python.tar.xz "https://www.python.org/ftp/python/${PYTHON_VERSION}/Python-${PYTHON_VERSION}.tar.xz" \

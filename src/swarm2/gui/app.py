@@ -494,7 +494,14 @@ class MainWindow(QMainWindow):
         self._check(current, "DPI indicator", "sensor", "dpi_indicator_enabled")
         page.addWidget(frame)
         tuning = self._form(page, "Sensor tuning", "Adjust tracking and response alongside your DPI stages.")
-        self._combo(tuning, "Polling rate (Hz)", "sensor", "polling_rate", [125, 250, 500, 1000, 2000, 4000, 8000])
+        polling_rate = self._combo(tuning, "Polling rate (Hz)", "sensor", "polling_rate", [125, 250, 500, 1000, 2000, 4000, 8000])
+        self.high_polling_rate_note = label(
+            "If mapped buttons stick or RGB glitches at 4000 or 8000 Hz, try 1000 Hz. "
+            "These symptoms have been reported with firmware 5.12.", "muted", True)
+        tuning.addRow(self.high_polling_rate_note)
+        polling_rate.currentIndexChanged.connect(
+            lambda index: self.high_polling_rate_note.setVisible(polling_rate.itemData(index) in (4000, 8000)))
+        self.high_polling_rate_note.setVisible(polling_rate.currentData() in (4000, 8000))
         self._combo(tuning, "Lift-off distance", "sensor", "lift_off_distance", LIFT_OFF_DISTANCES)
         self.dcu_calibration_button = QPushButton("Calibrate my surface…")
         self.dcu_calibration_button.clicked.connect(self.calibrate_lift_off)

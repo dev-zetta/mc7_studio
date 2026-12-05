@@ -11,7 +11,7 @@ from unittest.mock import patch
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 try:
-    from PySide6.QtWidgets import QApplication, QDialog, QFileDialog
+    from PySide6.QtWidgets import QApplication, QComboBox, QDialog, QFileDialog
     from swarm2.gui.app import MainWindow
 except ModuleNotFoundError as error:
     if error.name and error.name.startswith("PySide6"):
@@ -145,6 +145,21 @@ class GuiTests(unittest.TestCase):
         self.discover()
         self.window.read_mouse()
         self.wait_for_job()
+
+    def test_high_polling_rate_note_follows_read_and_draft(self):
+        self.service.verified_fields.append("sensor.polling_rate")
+        self.service.configuration.sensor.polling_rate = 8000
+        self.read()
+        note = self.window.high_polling_rate_note
+        polling_rate = next(combo for combo in self.window.findChildren(QComboBox)
+                            if combo.accessibleName() == "Polling rate (Hz)")
+        self.assertFalse(note.isHidden())
+        polling_rate.setCurrentIndex(polling_rate.findData(1000))
+        self.assertTrue(note.isHidden())
+        polling_rate.setCurrentIndex(polling_rate.findData(4000))
+        self.assertFalse(note.isHidden())
+        self.assertEqual(self.window.draft.sensor.polling_rate, 4000)
+        self.assertEqual(self.service.configuration.sensor.polling_rate, 8000)
 
     def test_failed_lighting_read_blocks_lighting_and_power_but_not_sensor(self):
         self.read()

@@ -22,7 +22,7 @@ jobs:
           - os: windows-2022
             platform: windows
             architecture: x64
-          - os: macos-14
+          - os: macos-15
             platform: macos
             architecture: arm64
     steps:
